@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #b3005e;
+      margin-bottom: 15px;
+      z-index: 5;
+      position: relative;
+    }
+
+    p {
+      z-index: 5;
+      position: relative;
+    }
+
+    .buttons {
+      margin-top: 20px;
+      position: relative;
+      width: 350px;
+      height: 250px;
+      z-index: 5;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      position: absolute;
+      transition: 0.15s;
+      font-weight: bold;
+      user-select: none;
+    }
+
+    #yes {
+      background: #ff2e88;
+      color: white;
+      left: 60px;
+      top: 110px;
+      transform: scale(1);
+    }
+
+    #no {
+      background: #444;
+      color: white;
+      left: 200px;
+      top: 110px;
+      transform: scale(1);
+    }
+
+    /* Fullscreen heart container */
+    .heart-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .tiny-heart {
+      position: absolute;
+      color: #ff69b4;
+      text-shadow: 0 0 3px #fff, 0 0 6px #ffb6c1;
+      animation: floatUp 3.2s linear forwards;
+      pointer-events: none;
+    }
+
+    .giant-heart {
+      position: absolute;
+      color: #ff69b4;
+      opacity: 0.18;
+      pointer-events: none;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-450px) scale(1.4);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="heart-container" id="heartContainer"></div>
+
+  <h1>hi mouse, will you be my valentine</h1>
+
+  <div class="buttons">
+    <button id="yes">YES</button>
+    <button id="no">NO</button>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const container = document.querySelector(".buttons");
+    const heartContainer = document.getElementById("heartContainer");
+
+    let yesScale = 1;
+    let noScale = 1;
+    let noTextToggle = true;
+    let yesExclamations = 0;
+
+    function moveNoButton() {
+      const containerWidth = container.clientWidth;
+      const containerHeight = container.clientHeight;
+      const btnWidth = noBtn.offsetWidth;
+      const btnHeight = noBtn.offsetHeight;
+
+      const x = Math.random() * (containerWidth - btnWidth);
+      const y = Math.random() * (containerHeight - btnHeight);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    function punishNoButton() {
+      moveNoButton();
+
+      noBtn.innerText = noTextToggle ? "No" : "Not an option";
+      noTextToggle = !noTextToggle;
+
+      yesScale += 0.25;
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      yesExclamations++;
+      yesBtn.innerText = "YES" + "!".repeat(yesExclamations);
+
+      noScale -= 0.12;
+      if (noScale < 0.25) noScale = 0.25;
+      noBtn.style.transform = `scale(${noScale})`;
+    }
+
+    // Desktop hover
+    noBtn.addEventListener("mouseover", punishNoButton);
+
+    // Mobile touch + click
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      punishNoButton();
+    });
+
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      punishNoButton();
+    });
+
+    // Floating tiny hearts continuously (background)
+    function spawnTinyHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("tiny-heart");
+
+      const types = ["❤","💖","💗","💓","💘","💞"];
+      heart.innerHTML = types[Math.floor(Math.random() * types.length)];
+
+      const size = Math.random() * 20 + 12; // 12px to 32px
+      heart.style.fontSize = size + "px";
+
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.top = window.innerHeight + "px";
+
+      heartContainer.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 3300);
+    }
+
+    setInterval(spawnTinyHeart, 120);
+
+    // YES click final page
+    yesBtn.addEventListener("click", () => {
+      document.body.innerHTML = `
+        <div class="heart-container" id="heartContainer"></div>
+
+        <h1>Love you mouse</h1>
+
+        <p style="font-size: 1.3rem; color: #5a0030; line-height: 2;">
+          You are officially my valentine now.<br><br>
+          This is our third valentine's day.<br><br>
+          I love you long time.<br><br>
+          14 Feb 26<br>
+          LLK
+        </p>
+      `;
+
+      const newHeartContainer = document.getElementById("heartContainer");
+
+      // Create 5 random giant hearts in top half
+      for (let i = 0; i < 5; i++) {
+        const giant = document.createElement("div");
+        giant.classList.add("giant-heart");
+        giant.innerHTML = "❤";
+
+        giant.style.top = (Math.random() * 45) + "%"; // 0-45% top
+        giant.style.left = (Math.random() * 90) + "%"; // 0-90% left
+
+        giant.style.fontSize = (150 + Math.random() * 120) + "px"; // 150-270px
+
+        newHeartContainer.appendChild(giant);
+      }
+
+      // Continue floating hearts forever
+      setInterval(() => {
+        const heart = document.createElement("div");
+        heart.classList.add("tiny-heart");
+
+        const types = ["❤","💖","💗","💓","💘","💞"];
+        heart.innerHTML = types[Math.floor(Math.random() * types.length)];
+
+        const size = Math.random() * 25 + 12;
+        heart.style.fontSize = size + "px";
+
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.top = window.innerHeight + "px";
+
+        newHeartContainer.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 3300);
+      }, 120);
+    });
+  </script>
+
+</body>
+</html>
